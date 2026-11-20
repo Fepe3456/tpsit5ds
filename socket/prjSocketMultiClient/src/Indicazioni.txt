@@ -1,0 +1,18 @@
+Esercizio 1
+Le classi sono sempre le stesse, ma nella classe ServerThread nel metodo comunica() ho scambiato l'uppercase con:
+                StringBuilder reversedPhrase = new StringBuilder(riga).reverse();
+
+Esercizio 2
+Ho modificato solo la classe ServerThread (le altre sono rimaste uguali):
+    - Ho aggiunto gli attributi
+        - ArrayList risposte
+        - int favorevoli
+        - int contrari
+    - Ho modificato comunica() --> ho aggiunto i controlli e modificato i valori da restituire (stampare) al client in base alla sua richiesta
+
+Esercizio 3
+Alla classe Client ho aggiunto un controllo per la prima riga (il nome)
+
+Alla classe ServerThread ho fatto le seguenti modifiche:
+    - Ho aggiunti gli attributi: String[] posti
+    - Ho modificato comunica()

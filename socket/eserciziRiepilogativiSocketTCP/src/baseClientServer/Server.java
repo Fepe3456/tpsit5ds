@@ -47,15 +47,17 @@ public class Server {
 
         try {
 
-            // Leggo il messaggio del client
-            messaggioClient = dalClient.readLine();
+            do {
+                // Leggo il messaggio del client
+                messaggioClient = dalClient.readLine();
 
-            // Elaboro il dato (in questo caso To Upper Case)
-            messaggioServer = messaggioClient.toUpperCase();
+                // Elaboro il dato (in questo caso To Upper Case)
+                messaggioServer = messaggioClient.toUpperCase();
 
-            // Invio al client la risposta del server
-            versoClient.writeBytes( messaggioServer + "\n" );
+                // Invio al client la risposta del server
+                versoClient.writeBytes(messaggioServer + "\n");
 
+            } while( !messaggioClient.equalsIgnoreCase("ESCI") );
 
             // Se voglio chiudere la connessione del server
             server.close();

@@ -1,4 +1,4 @@
-package es3;
+package baseMultiClientServer;
 
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
@@ -18,7 +18,7 @@ public class Client {
     /* numero della porta su cui il server è in ascolto */
     private int porta = 6789;
     /* socket del client, rappresenta la connessione con il server */
-    private Socket mioSocket;
+    private Socket mio;
     /* serve per leggere ciò che l'utente scrive da tastiera */
     private BufferedReader tastiera;
     /* stream per inviare i messaggi al server */
@@ -41,13 +41,13 @@ public class Client {
             tastiera = new BufferedReader(
                     new InputStreamReader(System.in));
             /* tenta la connessione al server: se non è in ascolto lancia IOException */
-            mioSocket = new Socket(nomeServer, porta);
+            mio = new Socket(nomeServer, porta);
             /* stream di uscita: dal client verso il server */
             versoServer = new DataOutputStream(
-                    mioSocket.getOutputStream());
+                    mio.getOutputStream());
             /* stream di ingresso: dal server verso il client */
             dalServer = new BufferedReader(
-                    new InputStreamReader(mioSocket.getInputStream()));
+                    new InputStreamReader(mio.getInputStream()));
         } catch (IOException e) {
             System.err.println(e.getMessage());
         }
@@ -60,17 +60,10 @@ public class Client {
      */
     public void comunica() {
         try {
-            int debug = 0;
             do {
-                if ( debug == 0 ){
-                    debug++;
-                    System.out.println("Inserisci il nome: ");
-                    messaggioClient = tastiera.readLine();
-                }
-                else {
-                    /* stampa il prompt e aspetta che l'utente scriva una riga */
-                    System.out.print("> ");
-                    messaggioClient = tastiera.readLine();
+                /* stampa il prompt e aspetta che l'utente scriva una riga */
+                System.out.print("> ");
+                messaggioClient = tastiera.readLine();
                 /* invia la riga al server, "\n" indica la fine del messaggio */
                 versoServer.writeBytes(messaggioClient + "\n");
                 /* aspetta la risposta del server e la stampa */
@@ -78,7 +71,7 @@ public class Client {
                 System.out.println(messaggioServer);
             } while (!messaggioClient.equalsIgnoreCase("ESCI"));
             /* l'utente ha scritto ESCI: chiude la connessione con il server */
-            mioSocket.close();
+            mio.close();
         } catch (IOException e) {
             System.err.println(e.getMessage());
         }

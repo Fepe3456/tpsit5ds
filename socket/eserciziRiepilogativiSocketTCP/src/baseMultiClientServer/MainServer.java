@@ -1,4 +1,4 @@
-package es3;
+package baseMultiClientServer;
 
 public class MainServer {
     public static void main(String[] args) {

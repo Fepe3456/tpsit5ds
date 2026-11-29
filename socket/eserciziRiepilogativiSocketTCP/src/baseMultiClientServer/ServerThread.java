@@ -1,4 +1,4 @@
-package es3;
+package baseMultiClientServer;
 
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
@@ -25,15 +25,6 @@ public class ServerThread implements Runnable {
     /*stream per inviare i messaggi al client*/
     private DataOutputStream versoClient;
 
-    private static final String[] posti = new String[10];
-    static {
-        for (int i = 0; i < 10; i++) {
-            posti[i] = "libero";
-        }
-    }
-
-    private boolean inviatoNome = false;
-    private String nomeClient;
 
     /**
      * costruttore per istanziare i due oggetti per lo scambio di dati
@@ -90,53 +81,9 @@ public class ServerThread implements Runnable {
             String riga = dalClient.readLine();
             /*fino a quando legge qualcosa e quel qualcosa è diverso da esci (maiuscolo o minuscolo)*/
             while (riga != null && !riga.equalsIgnoreCase("ESCI")) {
-
-                // Se non ha inviato il nome è la prima volta, quindi devo acquisire il nome
-                if( !inviatoNome ){
-                    nomeClient = riga; // il testo inserito dall'utente è il nome
-                    inviatoNome = true;
-                    versoClient.writeBytes("Nome salvato!\n");
-                }
-                else {
-
-                /*
-                * Poi il client può inviare PRENOTA n per prenotare il posto n, LIBERA n per
-liberare un posto che ha prenotato lui stesso, POSTI per vedere in una sola riga lo stato della sala (ogni
-posto è libero oppure porta il nome di chi l'ha prenotato) ed ESCI.
-                * */
-                    if (riga.contains("PRENOTA")) {
-                        String[] parti = riga.trim().split("\\s+"); // \\s+ serve a togliere lo spazio tra la parola e il numero
-                        int n = Integer.parseInt(parti[1]);
-                        if (n < 1 || n > 10) {
-                            versoClient.writeBytes("Numero non valido (1-10)" + "\n");
-                        } else {
-                            posti[n - 1] = nomeClient;
-                            versoClient.writeBytes("Prenotato il posto " + n + " con il nome " + nomeClient + "\n");
-                        }
-                    } else if (riga.contains("LIBERA")) {
-                        String[] parti = riga.trim().split("\\s+"); // \\s+ serve a togliere lo spazio tra la parola e il numero
-                        int n = Integer.parseInt(parti[1]);
-                        if (n < 1 || n > 10) {
-                            versoClient.writeBytes("Numero non valido (1-10)" + "\n");
-                        } else {
-                            if (posti[n - 1] == nomeClient) {
-                                posti[n - 1] = "libero";
-                                versoClient.writeBytes("Il posto " + n + " prenotato da " + nomeClient + " è stato liberato" + "\n");
-                            } else {
-                                versoClient.writeBytes("Non è possibile liberare il posto " + n + "\n");
-                            }
-                        }
-                    } else if (riga.equals("POSTI")) {
-                        String str = "";
-                        for (int i = 0; i < posti.length; i++) {
-                            str += " -- " + (i + 1) + ": " + posti[i];
-                        }
-                        versoClient.writeBytes(str + "\n");
-                    }
-
-
-                }
-
+                /*invia con il metodo writeBytes la stringa al client in maiuscolo
+                 * il \n serve per indicare dove il processo deve terminare la lettura nello stream di dati*/
+                versoClient.writeBytes(riga.toUpperCase() + "\n");
                 /*leggo nuovamente la stringa inviata dal client*/
                 riga = dalClient.readLine();
             }

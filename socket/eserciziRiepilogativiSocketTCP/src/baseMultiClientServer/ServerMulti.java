@@ -1,6 +1,4 @@
-package es3;
-
-import es2.ServerThread;
+package baseMultiClientServer;
 
 import java.io.IOException;
 import java.net.ServerSocket;

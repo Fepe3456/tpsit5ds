@@ -43,15 +43,15 @@ public class ServerThread implements  Runnable {
 
         try {
 
-            messaggioClient = dalClient.readLine();
+            do{
 
-            //Fino a quando il messaggio è qualcosa di diverso da ESCI
-            while( messaggioClient != null && !messaggioClient.equalsIgnoreCase("ESCI") ){
+                // Leggo la stringa inviata dal client
+                messaggioClient = dalClient.readLine();
+
                 versoClient.writeBytes( messaggioClient.toUpperCase() + "\n" );
 
-                //Devo leggere nuovamente la stringa inviata dal client
-                messaggioClient = dalClient.readLine();
-            }
+            } while( messaggioClient != null && !messaggioClient.equalsIgnoreCase("ESCI") );
+            // Fino a quando il messaggio è qualcosa di diverso da ESCI
 
             // Chiudo la connessione con quel client
             client.close();

@@ -1,79 +1,78 @@
 package baseMultiClientServer;
 
-import java.io.BufferedReader;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.Socket;
 
-/**
- * classe che rappresenta il client
- * si connette al server, legge le righe scritte da tastiera, le invia al server
- * e stampa la risposta ricevuta, finché l'utente non scrive ESCI
- */
 public class Client {
 
-    /* nome (o indirizzo) del computer su cui gira il server: localhost = questo computer */
-    private String nomeServer = "localhost";
-    /* numero della porta su cui il server è in ascolto */
-    private int porta = 6789;
-    /* socket del client, rappresenta la connessione con il server */
-    private Socket mio;
-    /* serve per leggere ciò che l'utente scrive da tastiera */
-    private BufferedReader tastiera;
-    /* stream per inviare i messaggi al server */
-    private DataOutputStream versoServer;
-    /* stream per ricevere i messaggi dal server */
-    private BufferedReader dalServer;
-    /* ultima riga scritta dall'utente e inviata al server */
-    private String messaggioClient;
-    /* ultima riga ricevuta dal server */
-    private String messaggioServer;
+    private String ipServer = "localhost"; //Ip del server
+    private int porta = 6789;//Porta su cui il server è in ascolto
 
-    /**
-     * metodo che serve per collegare il client al server
-     * crea il socket verso il server (nome e porta) e prepara gli stream
-     * per leggere dalla tastiera, inviare al server e ricevere dal server
-     */
-    public void connetti() {
+    private Socket socket; //Rappresenta la connessione con il server
+
+    private DataOutputStream versoServer; // Serve per inviare i messaggi al server
+    private DataInputStream dalServer; // Serve per ricevere i messaggi dal server
+
+    private BufferedReader tastiera; // Serve per leggere ciò che l'utente scrive da tatsiera
+
+    private String messaggioServer; // Serve per memorizzare l'ultimo messaggio del server
+    private String messaggioClient; // Serve per memorizzare l'ultimo messaggio del client
+
+
+    /*
+        Serve per collegare il client al server
+            Crea il socket per stabilire la connessione con il server
+            Prepara gli stream per leggere dalla tastiera, inviare al server e ricevere dal server
+    * */
+    public void connetti(){
+
         try {
-            /* collega la tastiera allo standard input */
-            tastiera = new BufferedReader(
-                    new InputStreamReader(System.in));
-            /* tenta la connessione al server: se non è in ascolto lancia IOException */
-            mio = new Socket(nomeServer, porta);
-            /* stream di uscita: dal client verso il server */
-            versoServer = new DataOutputStream(
-                    mio.getOutputStream());
-            /* stream di ingresso: dal server verso il client */
-            dalServer = new BufferedReader(
-                    new InputStreamReader(mio.getInputStream()));
+
+            socket = new Socket(ipServer, porta);
+
+            tastiera = new BufferedReader( new InputStreamReader(System.in) );
+
+            versoServer = new DataOutputStream( socket.getOutputStream() );
+            dalServer = new DataInputStream( socket.getInputStream() );
+
         } catch (IOException e) {
-            System.err.println(e.getMessage());
+            throw new RuntimeException(e);
         }
+
     }
 
-    /**
-     * metodo che gestisce la comunicazione con il server
-     * ripete: legge una riga da tastiera, la invia al server, legge la risposta e la stampa
-     * si ferma quando l'utente scrive ESCI, poi chiude il socket
-     */
-    public void comunica() {
+
+    /*
+        Gestisce la comunicazione con il server
+        Ripete: legge una riga da tastiera, la invia al server, legge la risposta e la stampa
+        Si ferma quando l'utente scrive ESCI
+        Infine chiude il socket
+    * */
+    public void comunica(){
+
         try {
+
             do {
-                /* stampa il prompt e aspetta che l'utente scriva una riga */
-                System.out.print("> ");
+                // Leggo il messaggio del client
+                System.out.println("> ");
                 messaggioClient = tastiera.readLine();
-                /* invia la riga al server, "\n" indica la fine del messaggio */
+
+                // Invio al server il messaggio del client
                 versoServer.writeBytes(messaggioClient + "\n");
-                /* aspetta la risposta del server e la stampa */
+
+                // Leggo la risposta del server
                 messaggioServer = dalServer.readLine();
                 System.out.println(messaggioServer);
-            } while (!messaggioClient.equalsIgnoreCase("ESCI"));
-            /* l'utente ha scritto ESCI: chiude la connessione con il server */
-            mio.close();
+
+            } while( !messaggioClient.equalsIgnoreCase("ESCI") );
+
+            // Il client ha scritto ESCI, quindi chiudo la connessione con il server
+            socket.close();
+
         } catch (IOException e) {
-            System.err.println(e.getMessage());
+            throw new RuntimeException(e);
         }
+
     }
+
 }

@@ -1,6 +1,5 @@
-package baseClientServer;
+package es3;
 
-import java.io.BufferedReader;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -47,15 +46,45 @@ public class Server {
 
         try {
 
-            // Leggo il messaggio del client
-            messaggioClient = dalClient.readLine();
+            do {
+                // Leggo il messaggio del client
+                messaggioClient = dalClient.readLine();
 
-            // Elaboro il dato (in questo caso To Upper Case)
-            messaggioServer = messaggioClient.toUpperCase();
+                if( !messaggioClient.equals("ESCI") ) {
 
-            // Invio al client la risposta del server
-            versoClient.writeBytes( messaggioServer + "\n" );
+                    // Metto in un array la stringa divisa da spazio in modo da controllare la struttura "OPERAZIONE a b"
+                    String[] testo = messaggioClient.trim().split(" ");
+                    int risultato;
 
+                    if (testo[0].equals("SOMMA")) {
+                        risultato = Integer.parseInt(testo[1]) + Integer.parseInt(testo[2]);
+                        messaggioServer = String.valueOf(risultato);
+                    } else if (testo[0].equals("SOTTRAZIONE")) {
+                        if (Integer.parseInt(testo[2]) == 0) {
+                            messaggioServer = "Non si può dividere per 0!";
+                        } else {
+                            risultato = Integer.parseInt(testo[1]) - Integer.parseInt(testo[2]);
+                            messaggioServer = String.valueOf(risultato);
+                        }
+                    } else if (testo[0].equals("MOLTIPLICAZIONE")) {
+                        risultato = Integer.parseInt(testo[1]) * Integer.parseInt(testo[2]);
+                        messaggioServer = String.valueOf(risultato);
+                    } else if (testo[0].equals("DIVISIONE")) {
+                        risultato = Integer.parseInt(testo[1]) / Integer.parseInt(testo[2]);
+                        messaggioServer = String.valueOf(risultato);
+                    } else {
+                        messaggioServer = "Operazione non riconosciuta!";
+                    }
+
+                }
+                else{
+                    messaggioServer = "Connessione interrotta!";
+                }
+
+                // Invio al client la risposta del server
+                versoClient.writeBytes(messaggioServer + "\n");
+
+            } while( !messaggioClient.equalsIgnoreCase("ESCI") );
 
             // Se voglio chiudere la connessione del server
             server.close();
@@ -67,3 +96,15 @@ public class Server {
     }
 
 }
+
+/*
+Esercizio 3
+Il client invia al server una serie di comandi nel formato OPERAZIONE a b, con a e b interi.
+Le operazioni ammesse sono SOMMA, SOTTRAI, MOLTIPLICA e DIVIDI. Per ogni
+comando il server risponde con il risultato, oppure con un messaggio di errore in caso di
+operazione sconosciuta o divisione per zero. Con il comando ESCI il server invia il numero di
+operazioni eseguite correttamente e chiude la connessione. Il client stampa a video ogni
+risposta.
+NB: la divisione è tra interi. Si assuma che il formato dei comandi sia corretto. I comandi
+possono essere inseriti dall'utente o scritti nel codice.
+* */

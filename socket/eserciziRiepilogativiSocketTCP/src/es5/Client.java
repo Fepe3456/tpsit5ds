@@ -1,4 +1,4 @@
-package baseMultiClientServer;
+package es5;
 
 import java.io.*;
 import java.net.Socket;
@@ -54,7 +54,7 @@ public class Client {
 
             do {
                 // Leggo il messaggio del client
-                System.out.println("> ");
+                System.out.print("> ");
                 messaggioClient = tastiera.readLine();
 
                 // Invio al server il messaggio del client

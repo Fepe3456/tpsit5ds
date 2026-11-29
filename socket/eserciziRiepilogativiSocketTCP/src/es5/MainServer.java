@@ -1,8 +1,8 @@
-package baseMultiClientServer;
+package es5;
 
 public class MainServer {
     public static void main(String[] args) {
-        baseMultiClientServer.ServerMulti m = new ServerMulti(6789);
+        ServerMulti m = new ServerMulti(6789);
         m.attendi();
     }
 }
